@@ -77,6 +77,7 @@
 *, *::before, *::after {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 html, body {
@@ -733,6 +734,7 @@ button {
 .modal-body {
   padding: 14px 16px calc(18px + var(--safe-bottom));
   overflow-y: auto;
+  touch-action: pan-y;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -885,6 +887,7 @@ button {
 .clues-list {
   flex: 1;
   overflow-y: auto;
+  touch-action: pan-y;
   padding: 6px 0 calc(16px + var(--safe-bottom));
 }
 

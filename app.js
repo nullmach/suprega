@@ -4,16 +4,28 @@
   const UNLOCK_KEY = 'supermega2026_unlock_v1';
   const SETTINGS_KEY = 'supermega2026_settings_v1';
 
-  // Prevent browser page-level pinch-zoom (especially iOS Safari),
+  // Prevent browser page-level pinch-zoom and double-tap zoom (especially iOS Safari),
   // so zooming ONLY controls the crossword grid viewport, never the whole page chrome.
   ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
     document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
   });
+  document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
   document.addEventListener('touchmove', (e) => {
     if (e.touches && e.touches.length > 1) e.preventDefault();
   }, { passive: false });
   document.addEventListener('wheel', (e) => {
     if (e.ctrlKey) e.preventDefault();
+  }, { passive: false });
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    if (
+      now - lastTouchEnd <= 350 &&
+      !e.target.closest('button, input, textarea, label, a, .clue-item, .clues-list, .modal-body')
+    ) {
+      e.preventDefault();
+    }
+    lastTouchEnd = now;
   }, { passive: false });
 
   // Apply saved theme early so Lock Screen matches Light/Dark preference
