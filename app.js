@@ -273,7 +273,8 @@
     showKeyboard: true,
     skipFilled: true,
     autoNext: true,
-    autoCenter: true
+    autoCenter: true,
+    haptics: true
   };
 
   let settings = loadSettings();
@@ -1639,6 +1640,7 @@
     document.getElementById('opt-skip-filled').checked = settings.skipFilled;
     document.getElementById('opt-auto-next').checked = settings.autoNext;
     document.getElementById('opt-auto-center').checked = settings.autoCenter;
+    document.getElementById('opt-haptics').checked = settings.haptics;
     computeMinScale();
     applyTransform(false);
   }
@@ -1667,6 +1669,7 @@
   bindToggle('opt-skip-filled', 'skipFilled');
   bindToggle('opt-auto-next', 'autoNext');
   bindToggle('opt-auto-center', 'autoCenter');
+  bindToggle('opt-haptics', 'haptics');
 
   document.getElementById('btn-clear-word').addEventListener('click', () => {
     const w = getActiveWord();
@@ -1815,11 +1818,37 @@
   });
   document.getElementById('btn-rebus-done').addEventListener('click', () => exitRebusMode(true));
 
+  // Haptic feedback helper:
+  // - Android / Vibration API: crisp 8ms tick via navigator.vibrate
+  // - iOS Safari 17.4+: clicks hidden <label> linked to <input type="checkbox" switch>
+  //   inside touchend/click to trigger the native Taptic Engine
+  const elHapticLabel = document.getElementById('haptic-label');
+  const hasVibrate = typeof navigator.vibrate === 'function';
+
+  function triggerHapticDown() {
+    if (!settings.haptics) return;
+    if (hasVibrate) {
+      try { navigator.vibrate(8); } catch (_) {}
+    }
+  }
+
+  function triggerHapticTap() {
+    if (!settings.haptics) return;
+    if (hasVibrate) {
+      try { navigator.vibrate(8); } catch (_) {}
+      return;
+    }
+    if (elHapticLabel) {
+      try { elHapticLabel.click(); } catch (_) {}
+    }
+  }
+
   // On-Screen Keyboard events (pointerdown for zero-latency mobile typing!)
   elKeyboard.addEventListener('pointerdown', (e) => {
     const btn = e.target.closest('.kb-key');
     if (!btn) return;
     e.preventDefault();
+    triggerHapticDown();
     btn.classList.add('pressed');
     setTimeout(() => btn.classList.remove('pressed'), 90);
 
@@ -1831,6 +1860,14 @@
       toggleRebusMode();
     }
   });
+
+  // Trigger iOS Safari Taptic Engine on touchend (Safari requires rising-edge trusted gesture)
+  elKeyboard.addEventListener('touchend', (e) => {
+    if (hasVibrate || !settings.haptics) return;
+    const btn = e.target.closest('.kb-key');
+    if (!btn || !elHapticLabel) return;
+    try { elHapticLabel.click(); } catch (_) {}
+  }, { passive: true });
 
   // Physical Keyboard support (Desktop / Bluetooth Keyboard)
   document.addEventListener('keydown', (e) => {

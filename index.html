@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=7" />
+  <link rel="stylesheet" href="./styles.css?v=8" />
 </head>
 <body>
   <!-- Passphrase Lock Screen (shown when puzzle-data.js is encrypted and device isn't unlocked yet) -->
@@ -321,7 +321,7 @@
       <div class="modal-header">
         <div>
           <h2 id="settings-title">Settings &amp; Tools</h2>
-          <p class="modal-sub">Super Mega 2026 • By Rafael Musa • v7</p>
+          <p class="modal-sub">Super Mega 2026 • By Rafael Musa • v8</p>
         </div>
         <button class="close-btn" data-close aria-label="Close">✕</button>
       </div>
@@ -359,6 +359,10 @@
           <label class="toggle-row">
             <span>Auto-center active square</span>
             <input type="checkbox" id="opt-auto-center" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Haptic feedback on keypress</span>
+            <input type="checkbox" id="opt-haptics" checked />
           </label>
         </div>
 
@@ -400,10 +404,16 @@
     </div>
   </div>
 
+  <!-- Hidden native iOS Safari 17.4+ switch bridge for Taptic Engine haptics -->
+  <div class="haptic-bridge" aria-hidden="true">
+    <input type="checkbox" id="haptic-switch" switch tabindex="-1" />
+    <label for="haptic-switch" id="haptic-label"></label>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="./puzzle-data.js"></script>
-  <script src="./app.js?v=7"></script>
+  <script src="./app.js?v=8"></script>
 </body>
 </html>

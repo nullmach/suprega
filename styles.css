@@ -103,6 +103,18 @@ button {
   display: none !important;
 }
 
+.haptic-bridge {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0.001;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: -1;
+}
+
 /* Main App Flex Shell */
 .app {
   display: flex;
