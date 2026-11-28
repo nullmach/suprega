@@ -967,6 +967,12 @@
 
   elViewport.addEventListener('pointerup', onPointerEnd);
   elViewport.addEventListener('pointercancel', onPointerEnd);
+  // Stop iOS Safari native double-tap-to-zoom on every grid cell tap while keeping pointer events & button clicks intact
+  elViewport.addEventListener('touchend', (e) => {
+    if (!e.target.closest('.floating-controls, .pause-overlay')) {
+      e.preventDefault();
+    }
+  }, { passive: false });
 
   // Desktop Mouse Wheel Zoom
   elViewport.addEventListener('wheel', (e) => {

@@ -236,6 +236,20 @@ button {
   cursor: grab;
 }
 
+.viewport,
+.viewport *,
+.minimap-canvas-wrap,
+.minimap-canvas-wrap * {
+  touch-action: none;
+}
+
+.floating-controls,
+.floating-controls *,
+.pause-overlay,
+.pause-overlay * {
+  touch-action: manipulation;
+}
+
 .viewport.dragging {
   cursor: grabbing;
 }
