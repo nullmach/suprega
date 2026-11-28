@@ -967,12 +967,14 @@
 
   elViewport.addEventListener('pointerup', onPointerEnd);
   elViewport.addEventListener('pointercancel', onPointerEnd);
-  // Stop iOS Safari native double-tap-to-zoom on every grid cell tap while keeping pointer events & button clicks intact
-  elViewport.addEventListener('touchend', (e) => {
-    if (!e.target.closest('.floating-controls, .pause-overlay')) {
-      e.preventDefault();
-    }
-  }, { passive: false });
+  // Stop iOS Safari native double-tap / Smart Zoom on the 1800x1800 grid while keeping pointer events & button clicks intact
+  ['touchstart', 'touchmove', 'touchend'].forEach((evt) => {
+    elViewport.addEventListener(evt, (e) => {
+      if (!e.target.closest('.floating-controls, .pause-overlay')) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+  });
 
   // Desktop Mouse Wheel Zoom
   elViewport.addEventListener('wheel', (e) => {
@@ -1894,7 +1896,9 @@
   updateBackupBadge();
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+      .then((reg) => reg.update().catch(() => {}))
+      .catch(() => {});
   }
   } // end bootPuzzle
 

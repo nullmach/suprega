@@ -1,10 +1,10 @@
-const CACHE_NAME = 'supermega-2026-v6';
+const CACHE_NAME = 'supermega-2026-v7';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css',
+  './styles.css?v=7',
   './puzzle-data.js',
-  './app.js',
+  './app.js?v=7',
   './manifest.json',
   './icon.svg'
 ];
