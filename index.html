@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#ffffff" id="theme-color-meta" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Super Mega Crossword 2026</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Passphrase Lock Screen (shown when puzzle-data.js is encrypted and device isn't unlocked yet) -->
+  <div id="lock-screen" class="lock-screen hidden" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+    <form id="lock-form" class="lock-card" autocomplete="off">
+      <div class="lock-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <h1 id="lock-title" class="lock-title">Super Mega</h1>
+      <p class="lock-sub">Enter your passphrase to unlock your private crossword.</p>
+      <div class="lock-input-wrap">
+        <input id="lock-input" type="password" class="lock-input" placeholder="Passphrase" autocomplete="current-password" required />
+        <button type="button" id="btn-toggle-pass" class="lock-eye-btn" aria-label="Show passphrase" title="Show/hide passphrase">Show</button>
+      </div>
+      <label class="lock-remember">
+        <input type="checkbox" id="lock-remember" checked />
+        <span>Remember on this device</span>
+      </label>
+      <p id="lock-error" class="lock-error hidden" role="alert"></p>
+      <button type="submit" id="btn-unlock" class="primary-btn full-width">Unlock Puzzle</button>
+    </form>
+  </div>
+
+  <div id="app" class="app hidden">
+    <!-- Top Header Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="brand">Super Mega</h1>
+        <button id="btn-timer" class="pill-btn timer-btn" title="Tap to pause/resume timer" aria-label="Timer">
+          <span id="timer-display">0:00</span>
+        </button>
+        <span id="progress-badge" class="progress-badge" title="Filled cells">0%</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-minimap" class="icon-btn" title="50×50 Mini-Map" aria-label="Open Mini-Map">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+            <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+          </svg>
+        </button>
+        <button id="btn-clues" class="icon-btn" title="Clues List" aria-label="Open Clues List">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+            <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+          </svg>
+        </button>
+        <button id="btn-pencil" class="icon-btn" title="Pencil (Draft) Mode" aria-label="Toggle Pencil Mode" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+          </svg>
+        </button>
+        <button id="btn-backup" class="icon-btn has-dot" title="Backup & Restore" aria-label="Backup and Restore">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span id="backup-dot" class="status-dot hidden" aria-hidden="true"></span>
+        </button>
+        <button id="btn-settings" class="icon-btn" title="Settings & Tools" aria-label="Open Settings">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Thin Progress Line -->
+    <div class="progress-track" aria-hidden="true">
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+
+    <!-- Main Interactive 50x50 Grid Viewport -->
+    <main id="viewport" class="viewport">
+      <div id="grid-stage" class="grid-stage">
+        <div id="crossword-grid" class="crossword-grid" role="grid" aria-label="50 by 50 Super Mega Crossword Grid"></div>
+      </div>
+
+      <!-- Floating Zoom & Center Controls -->
+      <div class="floating-controls" aria-label="Grid zoom controls">
+        <button id="btn-center" class="fab-btn" title="Center on active square" aria-label="Center on active square">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>
+          </svg>
+        </button>
+        <div class="zoom-group">
+          <button id="btn-zoom-out" class="fab-btn" title="Zoom out" aria-label="Zoom out">−</button>
+          <button id="btn-zoom-reset" class="fab-btn zoom-label" title="Reset zoom" aria-label="Reset zoom">100%</button>
+          <button id="btn-zoom-in" class="fab-btn" title="Zoom in" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-overlay" class="pause-overlay hidden">
+        <div class="pause-card">
+          <h2>Puzzle Paused</h2>
+          <p id="pause-stats">0 / 2,130 squares filled</p>
+          <button id="btn-resume" class="primary-btn">Resume Solving</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Rebus Input Banner (hidden unless Rebus mode is active) -->
+    <div id="rebus-bar" class="rebus-bar hidden">
+      <span class="rebus-label">REBUS SQUARE</span>
+      <input id="rebus-input" type="text" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Type letters..." />
+      <button id="btn-rebus-done" class="rebus-done-btn">Done</button>
+    </div>
+
+    <!-- NYT-Style Active Clue Bar -->
+    <section class="clue-bar" aria-live="polite">
+      <button id="btn-prev-clue" class="clue-nav-btn" aria-label="Previous clue" title="Previous clue (Shift+Tab)">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+      <div id="clue-display" class="clue-display" role="button" tabindex="0" title="Tap to switch Across / Down">
+        <span id="clue-num" class="clue-num">1A</span>
+        <span id="clue-text" class="clue-text">Loading puzzle…</span>
+        <span id="clue-len" class="clue-len"></span>
+      </div>
+      <button id="btn-edit-clue" class="clue-edit-btn" title="Edit or annotate this clue" aria-label="Edit clue text">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+        </svg>
+      </button>
+      <button id="btn-next-clue" class="clue-nav-btn" aria-label="Next clue" title="Next clue (Tab)">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </button>
+    </section>
+
+    <!-- NYT-Style On-Screen Keyboard -->
+    <section id="keyboard" class="keyboard" aria-label="On-screen crossword keyboard">
+      <div class="kb-row">
+        <button class="kb-key" data-key="Q">Q</button>
+        <button class="kb-key" data-key="W">W</button>
+        <button class="kb-key" data-key="E">E</button>
+        <button class="kb-key" data-key="R">R</button>
+        <button class="kb-key" data-key="T">T</button>
+        <button class="kb-key" data-key="Y">Y</button>
+        <button class="kb-key" data-key="U">U</button>
+        <button class="kb-key" data-key="I">I</button>
+        <button class="kb-key" data-key="O">O</button>
+        <button class="kb-key" data-key="P">P</button>
+      </div>
+      <div class="kb-row kb-row-mid">
+        <button class="kb-key" data-key="A">A</button>
+        <button class="kb-key" data-key="S">S</button>
+        <button class="kb-key" data-key="D">D</button>
+        <button class="kb-key" data-key="F">F</button>
+        <button class="kb-key" data-key="G">G</button>
+        <button class="kb-key" data-key="H">H</button>
+        <button class="kb-key" data-key="J">J</button>
+        <button class="kb-key" data-key="K">K</button>
+        <button class="kb-key" data-key="L">L</button>
+      </div>
+      <div class="kb-row">
+        <button id="kb-rebus" class="kb-key kb-action" data-action="rebus" title="Multi-letter square">REBUS</button>
+        <button class="kb-key" data-key="Z">Z</button>
+        <button class="kb-key" data-key="X">X</button>
+        <button class="kb-key" data-key="C">C</button>
+        <button class="kb-key" data-key="V">V</button>
+        <button class="kb-key" data-key="B">B</button>
+        <button class="kb-key" data-key="N">N</button>
+        <button class="kb-key" data-key="M">M</button>
+        <button class="kb-key kb-action kb-bksp" data-action="backspace" aria-label="Backspace">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
+            <line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: 50x50 Mini-Map -->
+  <div id="modal-minimap" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="minimap-title">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-sheet minimap-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="minimap-title">50×50 Grid Map</h2>
+          <p id="minimap-subtitle" class="modal-sub">Tap anywhere to jump</p>
+        </div>
+        <button class="close-btn" data-close aria-label="Close">✕</button>
+      </div>
+      <div class="minimap-body">
+        <div class="minimap-canvas-wrap">
+          <canvas id="minimap-canvas" width="350" height="350"></canvas>
+        </div>
+        <div class="minimap-legend">
+          <span><i class="swatch sw-ink"></i>Ink</span>
+          <span><i class="swatch sw-pencil"></i>Pencil</span>
+          <span><i class="swatch sw-active"></i>Active</span>
+          <span><i class="swatch sw-empty"></i>Empty</span>
+        </div>
+        <div class="quad-buttons">
+          <button class="chip-btn" data-jump="0,0">Top-Left</button>
+          <button class="chip-btn" data-jump="0,49">Top-Right</button>
+          <button class="chip-btn" data-jump="25,25">Center</button>
+          <button class="chip-btn" data-jump="49,0">Bot-Left</button>
+          <button class="chip-btn" data-jump="49,49">Bot-Right</button>
+          <button class="chip-btn chip-accent" id="btn-jump-empty">Next Empty</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Clues List Drawer -->
+  <div id="modal-clues" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="clues-title">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-sheet clues-sheet">
+      <div class="modal-header">
+        <h2 id="clues-title">Clues</h2>
+        <button class="close-btn" data-close aria-label="Close">✕</button>
+      </div>
+      <div class="clues-controls">
+        <div class="seg-tabs">
+          <button id="tab-across" class="seg-tab active" data-dir="A">Across <span id="count-across">0/344</span></button>
+          <button id="tab-down" class="seg-tab" data-dir="D">Down <span id="count-down">0/364</span></button>
+        </div>
+        <input id="clues-search" type="search" class="search-input" placeholder="Search clue number or text…" autocomplete="off" />
+        <div class="filter-chips">
+          <button class="chip-btn active" data-filter="all">All</button>
+          <button class="chip-btn" data-filter="unfilled">Unfilled</button>
+          <button class="chip-btn" data-filter="filled">Completed</button>
+          <button class="chip-btn" data-filter="blank">Blank (11)</button>
+        </div>
+      </div>
+      <div id="clues-list" class="clues-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Backup & Restore -->
+  <div id="modal-backup" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="backup-title">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="backup-title">Save &amp; Backup</h2>
+          <p id="backup-status" class="modal-sub">Auto-saved locally on this device</p>
+        </div>
+        <button class="close-btn" data-close aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-val" id="stat-cells">0 / 2,130</span>
+            <span class="stat-lbl">Squares Filled</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-val" id="stat-words">0 / 708</span>
+            <span class="stat-lbl">Words Filled</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-val" id="stat-since-backup">0</span>
+            <span class="stat-lbl">Edits Since Backup</span>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h3>File Backup (.json)</h3>
+          <p class="hint">Download a backup file to Files / iCloud / Google Drive, or restore from one.</p>
+          <div class="btn-row">
+            <button id="btn-export-file" class="primary-btn">Download Backup</button>
+            <button id="btn-share-file" class="secondary-btn hidden">Share File</button>
+          </div>
+          <label class="file-upload-btn">
+            <input id="input-import-file" type="file" accept=".json,application/json" hidden />
+            <span>Import Backup File…</span>
+          </label>
+        </div>
+
+        <div class="section-card">
+          <h3>Quick Sync Code</h3>
+          <p class="hint">Copy a compact code to move progress between phone and laptop via Messages or Notes.</p>
+          <div class="btn-row">
+            <button id="btn-copy-code" class="secondary-btn">Copy Backup Code</button>
+          </div>
+          <textarea id="sync-code-input" class="code-textarea" rows="3" placeholder="Paste a SM26:... backup code here to restore"></textarea>
+          <button id="btn-import-code" class="secondary-btn full-width">Load From Code</button>
+        </div>
+
+        <!-- Import Confirmation Panel (hidden until user picks a file or pastes a code) -->
+        <div id="import-preview" class="section-card import-preview hidden">
+          <h3>Ready to Restore</h3>
+          <p id="import-preview-desc" class="hint"></p>
+          <div class="btn-row">
+            <button id="btn-confirm-merge" class="primary-btn">Merge (Keep Mine)</button>
+            <button id="btn-confirm-replace" class="danger-btn">Replace All</button>
+          </div>
+          <button id="btn-cancel-import" class="text-btn">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Settings & Tools -->
+  <div id="modal-settings" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="settings-title">Settings &amp; Tools</h2>
+          <p class="modal-sub">Super Mega 2026 • By Rafael Musa</p>
+        </div>
+        <button class="close-btn" data-close aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="section-card">
+          <h3>Appearance</h3>
+          <div class="setting-row">
+            <span>Theme</span>
+            <div class="seg-mini" id="theme-picker">
+              <button data-theme="system">Auto</button>
+              <button data-theme="light">Light</button>
+              <button data-theme="dark">Dark</button>
+            </div>
+          </div>
+          <label class="toggle-row">
+            <span>Show newspaper center fold</span>
+            <input type="checkbox" id="opt-fold" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Show on-screen keyboard</span>
+            <input type="checkbox" id="opt-keyboard" checked />
+          </label>
+        </div>
+
+        <div class="section-card">
+          <h3>NYT Solving Behavior</h3>
+          <label class="toggle-row">
+            <span>Skip filled squares when typing</span>
+            <input type="checkbox" id="opt-skip-filled" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Jump to next clue when word finishes</span>
+            <input type="checkbox" id="opt-auto-next" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Auto-center active square</span>
+            <input type="checkbox" id="opt-auto-center" checked />
+          </label>
+        </div>
+
+        <div class="section-card">
+          <h3>Grid Tools</h3>
+          <div class="btn-stack">
+            <button id="btn-clear-word" class="secondary-btn">Clear Current Word</button>
+            <button id="btn-pencil-to-ink" class="secondary-btn">Convert All Pencil → Ink</button>
+            <button id="btn-clear-pencil" class="secondary-btn">Clear All Pencil Marks</button>
+            <button id="btn-reset-puzzle" class="danger-btn">Reset Entire Puzzle…</button>
+          </div>
+        </div>
+
+        <div id="security-card" class="section-card hidden">
+          <h3>Privacy Lock</h3>
+          <p class="hint">Locking forgets the saved passphrase on this device. Your filled squares stay safely saved locally.</p>
+          <button id="btn-lock-device" class="secondary-btn full-width">Lock This Device</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Edit / Annotate Clue -->
+  <div id="modal-edit-clue" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="edit-clue-title">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-sheet compact-sheet">
+      <div class="modal-header">
+        <h2 id="edit-clue-title">Edit Clue</h2>
+        <button class="close-btn" data-close aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="hint">Fix a typo or write a note for a blank theme clue. Saved locally and included in backups.</p>
+        <textarea id="edit-clue-input" class="code-textarea" rows="3"></textarea>
+        <div class="btn-row">
+          <button id="btn-save-clue" class="primary-btn">Save Clue</button>
+          <button id="btn-reset-clue" class="secondary-btn">Restore Default</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./puzzle-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

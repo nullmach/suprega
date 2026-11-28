@@ -1,0 +1,29 @@
+# Unencrypted puzzle source (keep local only)
+puzzle-plain.json
+
+# Personal progress backups
+*backup*.json
+supermega-*.json
+
+# Local newspaper photos / scans (in case you drop them here)
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.webp
+*.pdf
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*.log
+
+# Node / temporary files
+node_modules/
+.env
+.env.*

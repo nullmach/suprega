@@ -1,0 +1,18 @@
+{
+  "name": "Super Mega Crossword 2026",
+  "short_name": "Super Mega",
+  "description": "Mobile-friendly NYT-style solver for the 2026 Super Mega 50x50 Crossword with local persistence and backup/restore.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#121212",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

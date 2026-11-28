@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="36" fill="#121212"/>
+  <g transform="translate(24, 24)">
+    <rect x="0" y="0" width="44" height="44" rx="4" fill="#ffffff"/>
+    <rect x="50" y="0" width="44" height="44" rx="4" fill="#FFDA00"/>
+    <rect x="100" y="0" width="44" height="44" rx="4" fill="#A7D8FF"/>
+    <rect x="0" y="50" width="44" height="44" rx="4" fill="#A7D8FF"/>
+    <rect x="50" y="50" width="44" height="44" rx="4" fill="#121212" stroke="#444" stroke-width="2"/>
+    <rect x="100" y="50" width="44" height="44" rx="4" fill="#ffffff"/>
+    <rect x="0" y="100" width="44" height="44" rx="4" fill="#ffffff"/>
+    <rect x="50" y="100" width="44" height="44" rx="4" fill="#ffffff"/>
+    <rect x="100" y="100" width="44" height="44" rx="4" fill="#121212" stroke="#444" stroke-width="2"/>
+    <text x="22" y="32" font-family="Georgia, serif" font-weight="bold" font-size="28" fill="#121212" text-anchor="middle">S</text>
+    <text x="72" y="32" font-family="Georgia, serif" font-weight="bold" font-size="28" fill="#121212" text-anchor="middle">M</text>
+    <text x="122" y="32" font-family="Georgia, serif" font-weight="bold" font-size="22" fill="#121212" text-anchor="middle">26</text>
+  </g>
+</svg>
