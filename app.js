@@ -4,6 +4,18 @@
   const UNLOCK_KEY = 'supermega2026_unlock_v1';
   const SETTINGS_KEY = 'supermega2026_settings_v1';
 
+  // Prevent browser page-level pinch-zoom (especially iOS Safari),
+  // so zooming ONLY controls the crossword grid viewport, never the whole page chrome.
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
+    document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+  });
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('wheel', (e) => {
+    if (e.ctrlKey) e.preventDefault();
+  }, { passive: false });
+
   // Apply saved theme early so Lock Screen matches Light/Dark preference
   (function applyInitialTheme() {
     let pref = 'system';
@@ -793,23 +805,60 @@
   }
 
   function ensureCellVisible(r, c, forceCenter = false) {
+    const rect = elViewport.getBoundingClientRect();
+    const cellScreenSize = CELL_PX * view.scale;
+    const cellX = (STAGE_PAD + (c + 0.5) * CELL_PX) * view.scale;
+    const cellY = (STAGE_PAD + (r + 0.5) * CELL_PX) * view.scale;
+    const screenX = view.tx + cellX;
+    const screenY = view.ty + cellY;
+
     if (forceCenter) {
-      centerOnCell(r, c, true);
+      // Only hard-center if the target cell is actually off-screen or tightly near the edge
+      const looseX = Math.min(cellScreenSize * 1.2, rect.width * 0.15);
+      const looseY = Math.min(cellScreenSize * 1.2, rect.height * 0.15);
+      if (
+        screenX < looseX ||
+        screenX > rect.width - looseX ||
+        screenY < looseY ||
+        screenY > rect.height - looseY
+      ) {
+        centerOnCell(r, c, true);
+      }
       return;
     }
-    const rect = elViewport.getBoundingClientRect();
-    const screenX = view.tx + (STAGE_PAD + (c + 0.5) * CELL_PX) * view.scale;
-    const screenY = view.ty + (STAGE_PAD + (r + 0.5) * CELL_PX) * view.scale;
-    const padX = Math.min(90, rect.width * 0.22);
-    const padY = Math.min(85, rect.height * 0.22);
 
-    if (
-      screenX < padX ||
-      screenX > rect.width - padX ||
-      screenY < padY ||
-      screenY > rect.height - padY
-    ) {
-      centerOnCell(r, c, true);
+    // Minimal-nudge pan while typing: keep the grid completely still unless the
+    // active square is about to clip off the edge, then slide just enough to keep
+    // ~1.5 cells of breathing room ahead.
+    const marginX = Math.min(cellScreenSize * 1.15, rect.width * 0.18);
+    const marginY = Math.min(cellScreenSize * 1.15, rect.height * 0.18);
+    const extraNudge = cellScreenSize * 0.8;
+
+    let nextTx = view.tx;
+    let nextTy = view.ty;
+
+    if (screenX < marginX) {
+      nextTx += (marginX - screenX) + extraNudge;
+    } else if (screenX > rect.width - marginX) {
+      nextTx -= (screenX - (rect.width - marginX)) + extraNudge;
+    }
+
+    if (screenY < marginY) {
+      nextTy += (marginY - screenY) + extraNudge;
+    } else if (screenY > rect.height - marginY) {
+      nextTy -= (screenY - (rect.height - marginY)) + extraNudge;
+    }
+
+    if (nextTx === view.tx && nextTy === view.ty) return;
+
+    const prevTx = view.tx;
+    const prevTy = view.ty;
+    view.tx = nextTx;
+    view.ty = nextTy;
+    clampTransform();
+
+    if (Math.abs(view.tx - prevTx) >= 1 || Math.abs(view.ty - prevTy) >= 1) {
+      applyTransform(true);
     }
   }
 
